@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Мармеладия</title>
+<meta name="claude:search" content="Мармеладия — казуальная головоломка со слиянием: игрок бросает мармеладных персонажей в банку, два одинаковых сливаются в более крупного. Яркая конфетная графика с мордашками, очки, монеты, бустеры и таблица рекордов. Похожа на жанр drop-merge и игры на физику.">
+<meta name="theme-color" content="#5b2a86">
+<link rel="stylesheet" href="style.css">
+<!--YANDEX_SDK-->
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-l">
+      <div class="pill"><span data-i="score">Очки</span><b id="score">0</b></div>
+      <div class="pill small"><span data-i="best">Рекорд</span><b id="best">0</b></div>
+    </div>
+    <div class="hud-r">
+      <div class="pill coin"><i class="ic-coin"></i><b id="coins">0</b></div>
+      <button id="btnPause" class="round" aria-label="Пауза">II</button>
+    </div>
+  </div>
+
+  <div id="boosters" class="hidden">
+    <button id="bHammer" class="boost"><svg class="bi" viewBox="0 0 24 24"><path d="M3 10l6-6 3 3-1.5 1.5L20 18l-2 2-9.5-9.5L7 12z" fill="currentColor"/></svg><span class="bn" id="nHammer">1</span><span class="bl" data-i="hammer">Молот</span></button>
+    <button id="bShake" class="boost"><svg class="bi" viewBox="0 0 24 24"><path d="M2 12c2.5-5 4.5-5 7 0s4.5 5 7 0 4.5-5 6 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span class="bn" id="nShake">1</span><span class="bl" data-i="shake">Встряска</span></button>
+  </div>
+
+  <div id="hint" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+
+  <!-- Меню -->
+  <section id="menu" class="screen">
+    <div class="logo"><span>Мармеладия</span></div>
+    <p class="tag" data-i="tagline">Бросай. Сливай. Расти до Короля!</p>
+    <div class="menu-best"><span data-i="best">Рекорд</span>: <b id="menuBest">0</b></div>
+    <button id="btnPlay" class="btn big" data-i="play">Играть</button>
+    <div class="row">
+      <button id="btnCollection" class="btn" data-i="collection">Коллекция</button>
+      <button id="btnTop" class="btn" data-i="top">Рейтинг</button>
+    </div>
+    <div class="row">
+      <button id="btnSound" class="btn ghost"></button>
+      <button id="btnMusic" class="btn ghost"></button>
+    </div>
+    <button id="btnGift" class="btn gift hidden"></button>
+  </section>
+
+  <!-- Пауза -->
+  <section id="pause" class="screen hidden">
+    <h2 data-i="paused">Пауза</h2>
+    <button id="btnResume" class="btn big" data-i="resume">Продолжить</button>
+    <button id="btnRestart" class="btn" data-i="restart">Заново</button>
+    <button id="btnHome" class="btn" data-i="home">В меню</button>
+    <div class="row">
+      <button id="btnSound2" class="btn ghost"></button>
+      <button id="btnMusic2" class="btn ghost"></button>
+    </div>
+  </section>
+
+  <!-- Конец игры -->
+  <section id="over" class="screen hidden">
+    <h2 data-i="gameover">Банка полна!</h2>
+    <div class="result">
+      <div><span data-i="score">Очки</span><b id="oScore">0</b></div>
+      <div><span data-i="best">Рекорд</span><b id="oBest">0</b></div>
+    </div>
+    <div id="oNew" class="newrec hidden" data-i="newrecord">Новый рекорд!</div>
+    <div class="earn"><i class="ic-coin"></i> +<b id="oCoins">0</b></div>
+    <button id="btnContinue" class="btn big ad"></button>
+    <button id="btnDouble" class="btn ad"></button>
+    <button id="btnAgain" class="btn" data-i="again">Ещё раз</button>
+    <button id="btnHome2" class="btn ghost" data-i="home">В меню</button>
+  </section>
+
+  <!-- Коллекция -->
+  <section id="collection" class="screen hidden">
+    <h2 data-i="collection">Коллекция</h2>
+    <div id="collList" class="coll"></div>
+    <button class="btn back" data-i="back">Назад</button>
+  </section>
+
+  <!-- Рейтинг -->
+  <section id="top" class="screen hidden">
+    <h2 data-i="top">Рейтинг</h2>
+    <ol id="topList" class="top"></ol>
+    <button class="btn back" data-i="back">Назад</button>
+  </section>
+
+  <!-- Покупка бустера -->
+  <section id="buy" class="screen hidden">
+    <h2 id="buyTitle"></h2>
+    <p id="buyText" class="tag"></p>
+    <button id="buyAd" class="btn big ad"></button>
+    <button id="buyCoins" class="btn"></button>
+    <button class="btn ghost back" data-i="cancel">Отмена</button>
+  </section>
+
+  <div id="adDemo" class="hidden"><div><b data-i="addemo">Реклама (демо)</b><p data-i="addemotext">Здесь платформа покажет рекламу.</p><div class="bar"><i></i></div></div></div>
+  <div id="loading"><div class="spin"></div></div>
+</div>
+<script src="js/i18n.js"></script>
+<script src="js/platform.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
