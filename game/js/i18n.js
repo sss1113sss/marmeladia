@@ -15,6 +15,7 @@ var I18N = {
     gift: 'Подарок дня: 30 монет', giftTaken: 'Подарок получен!', giftX2: 'Реклама: ещё 30 монет',
     noTop: 'Рейтинг доступен в версии на Яндекс Играх. Твой рекорд: {n}', you: 'Ты',
     addemo: 'Реклама (демо)', addemotext: 'Здесь платформа покажет рекламу.',
+    privacy: 'Настройки согласия на рекламу',
     adFail: 'Реклама сейчас недоступна, попробуй позже', combo: 'Комбо x{n}!',
     names: ['Крошка','Вишенка','Мандаринка','Лимоша','Мятик','Волнушка','Черничка','Сливка','Карамелька','Радужка','Король Мармелад']
   },
@@ -33,6 +34,7 @@ var I18N = {
     gift: 'Daily gift: 30 coins', giftTaken: 'Gift collected!', giftX2: 'Watch ad: 30 more coins',
     noTop: 'The leaderboard works in the Yandex Games version. Your best: {n}', you: 'You',
     addemo: 'Ad (demo)', addemotext: 'The platform shows an ad here.',
+    privacy: 'Ad consent settings',
     adFail: 'No ad right now, try later', combo: 'Combo x{n}!',
     names: ['Crumb','Cherry','Tangy','Lemmy','Minty','Splash','Bluey','Plummy','Caramel','Prism','Gummy King']
   },
@@ -51,6 +53,7 @@ var I18N = {
     gift: 'Günün hediyesi: 30 altın', giftTaken: 'Hediye alındı!', giftX2: 'Reklam izle: 30 altın daha',
     noTop: 'Sıralama Yandex Games sürümünde çalışır. Rekorun: {n}', you: 'Sen',
     addemo: 'Reklam (demo)', addemotext: 'Platform burada reklam gösterir.',
+    privacy: 'Reklam izni ayarları',
     adFail: 'Şu an reklam yok, sonra dene', combo: 'Kombo x{n}!',
     names: ['Kırıntı','Kiraz','Mandalina','Limoncuk','Nane','Dalga','Yaban Mersini','Erik','Karamel','Gökkuşağı','Şeker Kral']
   }
