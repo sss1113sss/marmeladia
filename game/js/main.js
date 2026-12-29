@@ -3,10 +3,10 @@
   var $ = function (id) { return document.getElementById(id); };
   var BOOST_PRICE = 40, GIFT = 30;
   var save = { best: 0, coins: 0, maxEver: 0, hammer: 1, shake: 1, gift: '', sound: true, music: true, tut: false };
-  var screen = 'menu', uiPause = false, ext = {}, buyKind = null, overShown = false;
+  var screen = 'menu', uiPause = false, ext = {}, buyKind = null, overShown = false, overTimer = null;
 
   function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-  function persist() { Platform.save(save); }
+  function persist(now) { Platform.save(save, now); }
   function show(id) {
     ['menu', 'pause', 'over', 'collection', 'top', 'buy'].forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
     var playing = id === null || id === 'pause' || id === 'buy';
@@ -36,10 +36,12 @@
     });
     Sfx.sound = save.sound; Sfx.music = save.music;
     var g = $('btnGift'); g.classList.toggle('hidden', save.gift === today()); g.textContent = T('gift');
+    $('btnPrivacy').classList.toggle('hidden', !Platform.privacyOptions);
   }
 
   /* --- Игра --- */
   function startRun() {
+    clearTimeout(overTimer);
     Game.newGame(); overShown = false; uiPause = false; setScreen('play'); refresh();
     if (!save.tut) { hint(T('hint')); }
   }
@@ -58,12 +60,12 @@
     if (overShown) return; overShown = true;
     hint(null); Game.hammer = false; $('bHammer').classList.remove('on');
     var isNew = Game.score >= save.best && Game.score > 0;
-    save.best = Math.max(save.best, Game.score); persist(); Platform.setScore(save.best);
+    save.best = Math.max(save.best, Game.score); persist(true); Platform.setScore(save.best);
     $('oScore').textContent = Game.score; $('oBest').textContent = save.best; $('oCoins').textContent = Game.coinsRun;
     $('oNew').classList.toggle('hidden', !isNew);
     $('btnContinue').textContent = T('cont'); $('btnContinue').classList.toggle('hidden', Game.continued);
     $('btnDouble').textContent = T('double'); $('btnDouble').disabled = Game.coinsRun <= 0;
-    setTimeout(function () { setScreen('over'); }, 700);
+    overTimer = setTimeout(function () { setScreen('over'); }, 700);
   };
 
   /* --- Ввод --- */
@@ -98,14 +100,16 @@
 
   /* --- Кнопки --- */
   function on(id, f) { $(id).addEventListener('click', function (e) { Sfx.unlock(); Sfx.click(); f(e); }); }
-  function openPause() { if (screen !== 'play') return; uiPause = true; screen = 'pause'; show('pause'); sync(); }
+  function openPause() { if (screen !== 'play' || Game.over) return; uiPause = true; screen = 'pause'; show('pause'); sync(); }
   on('btnPlay', function () { if (save.music) Sfx.startMusic(); startRun(); });
   on('btnPause', openPause);
   on('btnResume', function () { uiPause = false; setScreen('play'); });
   on('btnRestart', function () { uiPause = false; startRun(); });
   on('btnHome', function () { uiPause = false; Game.running = false; persist(); setScreen('menu'); refresh(); });
-  on('btnAgain', function () { Platform.showInterstitial().then(startRun); });
-  on('btnHome2', function () { Platform.showInterstitial().then(function () { setScreen('menu'); refresh(); }); });
+  // Пока реклама открывается, повторные нажатия не действуют
+  function afterAd(f) { if (!Platform.adBusy) Platform.showInterstitial().then(f); }
+  on('btnAgain', function () { afterAd(startRun); });
+  on('btnHome2', function () { afterAd(function () { setScreen('menu'); refresh(); }); });
   on('btnContinue', function () {
     Platform.showRewarded().then(function (ok) {
       if (!ok) { toast(T('adFail')); return; }
@@ -122,6 +126,7 @@
   ['btnSound', 'btnSound2'].forEach(function (id) { on(id, function () { toggle('sound'); }); });
   ['btnMusic', 'btnMusic2'].forEach(function (id) { on(id, function () { toggle('music'); }); });
 
+  on('btnPrivacy', function () { Platform.showPrivacyOptions(); });
   on('btnGift', function () {
     var g = $('btnGift');
     save.gift = today(); save.coins += GIFT; persist(); refresh(); toast(T('giftTaken') + ' +' + GIFT);
@@ -187,7 +192,7 @@
   });
 
   /* --- Пауза при сворачивании и во время рекламы --- */
-  document.addEventListener('visibilitychange', function () { setExt('hidden', document.hidden); if (document.hidden) persist(); });
+  document.addEventListener('visibilitychange', function () { setExt('hidden', document.hidden); if (document.hidden) persist(true); });
   window.addEventListener('blur', function () { setExt('blur', true); });
   window.addEventListener('focus', function () { setExt('blur', false); });
   Platform.onPause(function () { setExt('platform', true); });

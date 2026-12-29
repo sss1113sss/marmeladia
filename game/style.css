@@ -36,10 +36,12 @@ canvas{display:block;touch-action:none}
 .boost .bn.plus{background:#2ec4b6}
 #hint,#toast{position:absolute;left:50%;transform:translateX(-50%);background:rgba(43,16,70,.85);color:#fff;font-weight:800;padding:10px 16px;border-radius:14px;text-align:center;pointer-events:none;max-width:86%}
 #hint{top:24%;font-size:16px}
-#toast{top:16%;font-size:18px;animation:pop .35s ease}
+#toast{z-index:5;top:16%;font-size:18px;animation:pop .35s ease}
 @keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;touch-action:pan-y;
   background:rgba(43,16,70,.72);color:#fff;text-align:center;overflow:auto}
+/* центр через margin:auto, иначе на низком экране верх нельзя прокрутить */
+.screen::before,.screen::after{content:"";margin:auto}
 #menu{background:transparent}
 .logo span{display:inline-block;font-size:clamp(40px,11vw,64px);font-weight:900;letter-spacing:.5px;color:#fff;
   text-shadow:0 4px 0 var(--pink),0 8px 0 #b02a6a,0 14px 18px rgba(0,0,0,.35);transform:rotate(-4deg)}
@@ -54,6 +56,7 @@ h2{margin:0 0 6px;font-size:34px;font-weight:900;text-shadow:0 3px 0 var(--pink)
 .btn.ad::before{content:"▶";display:inline-block;margin-right:8px;font-size:.8em;background:var(--gold);color:var(--deep);border-radius:6px;padding:1px 6px}
 .btn.gift{background:var(--gold);color:var(--deep);box-shadow:0 5px 0 #c08a00}
 .btn[disabled]{opacity:.45;pointer-events:none}
+.link{border:0;background:none;color:#fff;font:inherit;font-size:14px;font-weight:800;text-decoration:underline;min-height:44px;padding:0 12px;cursor:pointer}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .row .btn{min-width:140px}
 .result{display:flex;gap:28px}
@@ -75,4 +78,14 @@ h2{margin:0 0 6px;font-size:34px;font-weight:900;text-shadow:0 3px 0 var(--pink)
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--deep);z-index:30}
 .spin{width:54px;height:54px;border-radius:50%;border:6px solid rgba(255,255,255,.2);border-top-color:var(--pink);animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* Телефон на боку */
+@media (orientation:landscape) and (max-height:480px){
+  .screen{padding:10px 24px;gap:7px}
+  .logo span{font-size:36px}
+  .tag{margin:0;font-size:15px}
+  h2{margin:0;font-size:24px}
+  .btn{min-height:44px;padding:6px 18px;font-size:16px}
+  .btn.big{min-height:48px;font-size:20px}
+  .result b{font-size:26px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
